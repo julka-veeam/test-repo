@@ -43,9 +43,15 @@ def find_task(task_id):
 
 @app.route("/tasks", methods=["GET"])
 def get_tasks():
-    """Get all tasks, optionally filtered by status."""
+    """Get all tasks, optionally filtered by status with pagination."""
     status = request.args.get("status")
     search = request.args.get("search")
+    page = request.args.get("page", 1, type=int)
+    per_page = request.args.get("per_page", 10, type=int)
+
+    # Clamp per_page between 1 and 100
+    per_page = max(1, min(per_page, 100))
+    page = max(1, page)
 
     result = tasks
 
@@ -55,7 +61,20 @@ def get_tasks():
     if search:
         result = [t for t in result if search.lower() in t["title"].lower()]
 
-    return jsonify({"tasks": result, "count": len(result)})
+    # Pagination
+    total = len(result)
+    start = (page - 1) * per_page
+    end = start + per_page
+    paginated = result[start:end]
+
+    return jsonify({
+        "tasks": paginated,
+        "count": len(paginated),
+        "total": total,
+        "page": page,
+        "per_page": per_page,
+        "total_pages": (total + per_page - 1) // per_page,
+    })
 
 
 @app.route("/tasks/<int:task_id>", methods=["GET"])
