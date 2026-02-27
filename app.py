@@ -72,6 +72,9 @@ def create_task():
     """Create a new task."""
     global next_id
 
+    if not request.is_json:
+        abort(400, description="Content-Type must be application/json")
+
     if not request.json or "title" not in request.json:
         abort(400, description="Title is required")
 
@@ -100,6 +103,9 @@ def update_task(task_id):
     task = find_task(task_id)
     if task is None:
         abort(404, description="Task not found")
+
+    if not request.is_json:
+        abort(400, description="Content-Type must be application/json")
 
     if not request.json:
         abort(400, description="Request body is required")

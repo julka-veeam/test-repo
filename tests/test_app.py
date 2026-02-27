@@ -97,3 +97,17 @@ def test_search_tasks(client):
     """Test searching tasks by title."""
     response = client.get("/tasks?search=CI")
     assert response.status_code == 200
+
+
+def test_create_task_non_json(client):
+    """Test that non-JSON requests return 400."""
+    response = client.post("/tasks", data="not json", content_type="text/plain")
+    assert response.status_code == 400
+    data = response.get_json()
+    assert "application/json" in data["error"]
+
+
+def test_update_task_non_json(client):
+    """Test that non-JSON PUT requests return 400."""
+    response = client.put("/tasks/1", data="not json", content_type="text/plain")
+    assert response.status_code == 400
